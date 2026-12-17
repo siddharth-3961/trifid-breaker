@@ -1,10 +1,10 @@
 # trifid-breaker
 
-A lightweight Go tool for encrypting, decrypting, and mounting a dictionary attack against 27-character [Trifid ciphers](https://en.wikipedia.org/wiki/Trifid_cipher), originally written for the National Cipher Challenge.
+A Go tool for encrypting, decrypting, and mounting a dictionary attack against [Trifid ciphers](https://en.wikipedia.org/wiki/Trifid_cipher), originally written for the 2024 National Cipher Challenge.
 
 ## How the Trifid Cipher Works
 
-The Trifid cipher (invented by Félix Delastelle) combines substitution with fractionation across a $3 \times 3 \times 3$ cube:
+The Trifid cipher combines substitution with fractionation across a $3 \times 3 \times 3$ cube:
 
 1. **Keyed cube:** A keyword fills the first slots of a 27-character alphabet (`A–Z` plus space `' '`), followed by the remaining letters in order. Each symbol has a 3-digit base-3 coordinate `(grid, row, column)` where `index = 9*grid + 3*row + column`.
 2. **Fractionation (period $n$):** Plaintext is split into blocks of length $n$ (with a shorter final block if $n \nmid L$). Within each block, the three coordinates of each character are written vertically in three rows of length $n$, then read off horizontally in triples.
@@ -16,17 +16,17 @@ Decryption reverses the process: expand each block of $k$ ciphertext characters 
 
 For each candidate `(keyword, period)` pair, `trifid-breaker` decrypts the ciphertext, strips spaces to match an `A–Z` tetragram frequency table, and sums the frequencies of all overlapping 4-letter windows.
 
-Rather than tuning a raw score cutoff for every message length, the candidate's average score per tetragram is divided by the average score per tetragram of a reference English text. Candidates reaching at least **80%** (`-threshold 0.80`) are reported, sorted by score ratio.
-
-**Why 80% is reasonable—and where it breaks down:**
-* **Why it works:** Wrong keys scramble coordinates across the cube, producing near-uniform random tetragrams that typically score under 10–15% of English. Genuine English passages usually land between 85% and 115% of the reference, leaving a wide margin around 80%.
-* **Raw-count dominance:** Summing raw counts rather than log-probabilities lets a few ultra-common tetragrams (`TION`, `THER`, `THAT`) dominate the score, whereas rare valid tetragrams contribute almost nothing.
-* **Short ciphertexts:** On very short texts (under ~60 characters), natural variance in English tetragram frequency is high, so true plaintexts can dip below 80%.
-* **Domain shift:** Technical text, proper nouns, or non-standard prose may score lower than the reference corpus.
+Rather than tuning a raw score cutoff for every message length, the candidate's average score per tetragram is divided by the average score per tetragram of a reference English text. Candidates reaching at least **80%** (`-threshold 0.80`) are reported, sorted by score ratio. Wrong keys scramble coordinates across the cube, producing near-uniform random tetragrams that typically score under 10–15% of English. Genuine English passages usually land between 85% and 115% of the reference, leaving a wide margin around 80%.
 
 ## Scope and Limitations
 
-This is a **keyword dictionary attack**, not a general key search. It only recovers keys whose cube is generated from a word in the supplied dictionary/wordlist and whose period lies in `[-min-period, -max-period]`. Arbitrary 27-character permutations ($27! \approx 1.09 \times 10^{28}$ keys) are out of scope.
+* This is a **keyword dictionary attack**, not a general key search. It only recovers keys whose cube is generated from a word in the supplied dictionary/wordlist and whose period lies in `[-min-period, -max-period]`. Arbitrary 27-character permutations ($27! \approx 1.09 \times 10^{28}$ keys) are out of scope.
+
+* Summing raw counts rather than log-probabilities lets a few ultra-common tetragrams (`TION`, `THER`, `THAT`) dominate the score, whereas rare valid tetragrams contribute almost nothing.
+
+* On very short texts (under ~60 characters), natural variance in English tetragram frequency is high, so true plaintexts can dip below 80%.
+
+* Technical text, proper nouns, or non-standard prose may score lower than the reference corpus.
 
 ## Usage
 
