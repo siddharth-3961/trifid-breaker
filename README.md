@@ -12,11 +12,11 @@ The Trifid cipher combines substitution with fractionation across a $3 \times 3 
 
 Decryption reverses the process: expand each block of $k$ ciphertext characters into $3k$ digits, split into three rows of length $k$, and read vertically.
 
-## Fitness Function and the 80% Threshold
+## Fitness Function and Threshold
 
 For each candidate `(keyword, period)` pair, `trifid-breaker` decrypts the ciphertext, strips spaces to match an `A–Z` tetragram frequency table, and sums the frequencies of all overlapping 4-letter windows.
 
-Rather than tuning a raw score cutoff for every message length, the candidate's average score per tetragram is divided by the average score per tetragram of a reference English text. Candidates reaching at least **80%** (`-threshold 0.80`) are reported, sorted by score ratio. Wrong keys scramble coordinates across the cube, producing near-uniform random tetragrams that typically score under 10–15% of English. Genuine English passages usually land between 85% and 115% of the reference, leaving a wide margin around 80%.
+Rather than tuning a raw score cutoff for every message length, the candidate's average score per tetragram is divided by the average score per tetragram of a reference English text. Candidates reaching at least 80% are reported, sorted by score ratio. Wrong keys scramble coordinates across the cube, producing near-uniform tetragrams whose raw-count sum is typically an order of magnitude below English prose, so an 80% threshold seems safe, though it would be useful to verify this empirically.
 
 ## Scope and Limitations
 
